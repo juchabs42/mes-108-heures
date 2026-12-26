@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes 108 heures</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd54a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b2f57" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="108 heures">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-600.woff2)}
+@font-face{font-family:"Nunito Sans";font-weight:400;font-display:swap;src:url(fonts/nunito-400.woff2)}
+@font-face{font-family:"Nunito Sans";font-weight:700;font-display:swap;src:url(fonts/nunito-700.woff2)}
+</style>
+<script src="stockage.js"></script>
+<script src="lib/jspdf.umd.min.js" defer></script>
+<script src="lib/jspdf.plugin.autotable.min.js" defer></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171a2e);--ink:light-dark(#1b2145,#f1f2fb);--soft:light-dark(#565c7d,#b4b9d6);--band:light-dark(#ffd54a,#2b2f57);--card:light-dark(#fff,#20244a);--line:light-dark(#d5d8e6,#454b7a);--empty:light-dark(#eceef6,#363c69);--btn:light-dark(#1b2145,#ffd54a);--btnk:light-dark(#fff,#1b2145);
+--apc:light-dark(#d63a2f,#ff8074);--equipe:light-dark(#1c63c4,#7ab2ff);--form:light-dark(#157a5c,#55cfa6);--conseil:light-dark(#8437ae,#d29bf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:28px}p{margin:0}
+.w{max-width:1160px;margin:auto;padding:0 18px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--equipe)}
+button{min-height:46px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+button.main{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--equipe);outline-offset:2px}
+.soft{color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);padding:24px 0 28px}
+.head{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head h1{font-size:34px}.head label{display:flex;align-items:center;gap:8px;font-weight:700}.head select{width:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border-radius:18px;padding:20px}
+.tot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px}.big{font-size:46px}
+.bud{padding-top:14px;margin-top:14px;border-top:1.5px solid var(--line)}
+.bud h3{font-size:18px}.bl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.bl b{color:var(--c)}
+.dots{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px;margin:8px 0 6px}
+.dots i{aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--c) calc(var(--a)*1%),color-mix(in srgb,var(--c) 35%,var(--card)) 0 calc(var(--b)*1%),var(--empty) 0)}
+.bud small{font-size:14px;color:var(--soft);display:block}
+#aller{display:none}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}#aller{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;border-radius:10px;background:var(--btn);color:var(--btnk);font-weight:700;text-decoration:none}}
+@media(max-width:480px){.dots{grid-template-columns:repeat(12,minmax(0,1fr))}.big{font-size:40px}}
+</style>
+<header class="top"><div class="w">
+<div class="head"><h1>Mes 108 heures</h1><label for="annee">Année scolaire <select id="annee"></select></label></div>
+<p id="etat" role="status" style="margin-bottom:14px;font-weight:700">Chargement de vos séances…</p>
+<div class="cols">
+<section class="card" aria-label="Compteur">
+<div class="tot"><span class="big" id="reste">…</span><span id="restetxt">restantes</span></div>
+<p class="soft" id="fait"></p>
+<p class="soft" style="font-size:14px">Une gommette = une heure. Couleur pleine : faite. Couleur claire : prévue.</p>
+<a id="aller" href="#f">Ajouter une séance</a>
+<div id="buds"></div>
+</section>
+<style>
+form.card{display:grid;gap:14px}form h2{font-size:24px}
+fieldset{border:0;margin:0;padding:0}legend,.lb{font-weight:700;padding:0;margin-bottom:6px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;min-height:0;height:100%;cursor:pointer}
+.chips span{display:flex;align-items:center;min-height:44px;padding:6px 13px;border:2px solid var(--c);border-radius:99px;font-weight:700;font-size:15px}
+.chips input:checked+span{background:var(--c);color:var(--card)}.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.duo{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pre button{padding:4px 11px;min-height:44px;font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:10px}.act .main{flex:1 1 180px}
+@media(max-width:480px){.duo{grid-template-columns:1fr 1fr}.duo>:first-child{grid-column:1/-1}}
+#err{color:var(--apc);font-weight:700}
+</style>
+<form class="card" id="f" novalidate>
+<h2 id="ftitre">Ajouter une séance</h2>
+<fieldset><legend>Type</legend><div class="chips" id="chips"></div></fieldset>
+<div class="duo">
+<div><label class="lb" for="date">Date</label><input type="date" id="date"></div>
+<div><label class="lb" for="h">Heures</label><input type="number" id="h" min="0" max="12" step="1" inputmode="numeric" value="1"></div>
+<div><label class="lb" for="m">Minutes</label><input type="number" id="m" min="0" max="59" step="5" inputmode="numeric" value="0"></div>
+</div>
+<div class="pre" id="pre" aria-label="Durées rapides"></div>
+<div><label class="lb" for="objet">Objet</label><input id="objet" maxlength="120" placeholder="Ex. conseil des maîtres, projet d’école"></div>
+<div><label class="lb" for="note">Notes (facultatif)</label><textarea id="note" rows="2" maxlength="2000" placeholder="Pour un élève, mettez seulement ses initiales"></textarea></div>
+<p id="err" role="alert" hidden></p>
+<div class="act"><button class="main" id="ok" disabled>Enregistrer</button><button type="button" id="annule" hidden>Annuler</button></div>
+</form>
+</div></div></header>
+
+<style>
+.sec{padding:36px 0 8px}.sh{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}.sh select{width:auto}
+#liste{list-style:none;margin:0;padding:0}
+#liste li{display:grid;grid-template-columns:132px minmax(0,1fr) 84px auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1.5px solid var(--line)}
+#liste .t{font-weight:700;color:var(--c)}#liste .d{font-weight:700;text-align:right;white-space:nowrap}
+#liste p{overflow-wrap:anywhere}#liste .n{font-size:15px;color:var(--soft);white-space:pre-line}
+.pv{border:1.5px dashed var(--c);border-radius:99px;padding:0 9px;font-size:13px;margin-left:6px;white-space:nowrap}
+.b2{display:flex;gap:6px}.b2 button{padding:4px 11px;font-size:14px;min-height:44px}
+@media(max-width:640px){#liste li{grid-template-columns:minmax(0,1fr) auto}#liste .x{grid-column:1/-1;grid-row:2}#liste .b2{grid-column:1/-1}}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--btn);color:var(--btnk);padding:8px 10px 8px 18px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);z-index:5}
+#toast button{background:transparent;color:inherit;border-color:currentColor}
+</style>
+<main class="w">
+<section class="sec"><div class="sh"><h2>Mes séances</h2><select id="filtre" aria-label="Filtrer par type"></select></div>
+<p id="vide" class="soft" hidden></p><ul id="liste"></ul></section>
+
+<style>
+.rec{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 6px;border-bottom:1.5px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+td:not(:first-child){white-space:nowrap}tr.s td{font-weight:700}tr.s td:first-child{color:var(--c)}tr.u td:first-child{padding-left:20px}tr.z td{font-weight:700;border-bottom:0;font-size:18px}
+.opt{display:grid;gap:12px}.ck{display:flex;gap:10px;align-items:center;min-height:44px}
+details{margin:32px 0 56px;border-top:1.5px solid var(--line);padding-top:12px}summary{font-weight:700;min-height:44px;cursor:pointer;padding-top:8px}
+.cib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media(max-width:760px){.rec{grid-template-columns:minmax(0,1fr)}.cib{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){table{font-size:14px}th,td{padding:8px 3px}}
+</style>
+<section class="sec"><div class="sh"><h2>Récapitulatif à remettre</h2></div>
+<div class="rec"><table><thead><tr><th>Activité</th><th>Fait</th><th>Prévu</th><th>À faire</th></tr></thead><tbody id="tab"></tbody></table>
+<div class="opt">
+<div><label class="lb" for="nom">Nom et prénom</label><input id="nom" maxlength="80" autocomplete="name"></div>
+<div><label class="lb" for="ecole">École</label><input id="ecole" maxlength="120"></div>
+<label class="ck" for="cdetail"><input type="checkbox" id="cdetail" checked>Joindre la liste des séances</label>
+<label class="ck" for="cnote"><input type="checkbox" id="cnote">Y ajouter mes notes personnelles</label>
+<button class="main" id="pdf" type="button" disabled>Télécharger le PDF</button>
+<p id="pdfmsg" role="status" class="soft"></p>
+</div></div></section>
+
+<details><summary>Modifier le nombre d’heures à faire</summary>
+<p class="soft">Réglé pour un temps complet. À changer si votre temps de travail change.</p>
+<div class="cib" id="cib"></div>
+<button type="button" id="cibok" disabled>Enregistrer ces heures</button> <span id="cibmsg" role="status" class="soft"></span></details>
+<section class="sec" style="padding-top:0;padding-bottom:56px"><h2>Sauvegarde</h2>
+<p style="margin:10px 0 4px;max-width:65ch">Vos séances sont gardées uniquement sur cet appareil. Faites une sauvegarde de temps en temps, et avant de changer de téléphone.</p>
+<p class="soft" id="savdate" style="margin-bottom:12px"></p>
+<div class="act"><button type="button" id="sav">Faire une sauvegarde</button><button type="button" id="rest">Récupérer une sauvegarde</button></div>
+<input type="file" id="fich" accept=".json,application/json" hidden aria-label="Fichier de sauvegarde"><p id="savmsg" role="status" style="margin-top:10px"></p></section>
+</main>
+<div id="toast" role="status" hidden><span id="toastt"></span><button type="button" id="undo">Rétablir</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const B={apc:{n:'Activités pédagogiques complémentaires',c:'APC',h:36},equipe:{n:'Équipe, parents et suivi',c:'Équipe, parents, suivi',h:48},form:{n:'Formation',c:'Formation',h:18},conseil:{n:'Conseils d’école',c:'Conseils d’école',h:6}};
+const T={apc:{n:'APC',b:'apc'},parents:{n:'Rencontre avec les parents',b:'equipe'},concert:{n:'Concertation',b:'equipe'},suivi:{n:'Équipe de suivi',b:'equipe'},fcont:{n:'Formation continue',b:'form'},anim:{n:'Animation pédagogique',b:'form'},conseil:{n:'Conseil d’école',b:'conseil'}};
+let db=null,pret=false,E=[],R={},edit=null,annee=null,last=null,saving=false;
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const an=s=>{const [y,m]=s.split('-').map(Number);return m>=9?y:y-1};
+const fh=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return r?(h?h+' h '+pad(r):r+' min'):h+' h'};
+const fd=(s,o={weekday:'short',day:'numeric',month:'short'})=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',o)};
+const cible=b=>60*(R.cibles&&Number.isFinite(R.cibles[b])?R.cibles[b]:B[b].h);
+const ofY=()=>E.filter(e=>an(e.date)===annee).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+function calc(){const t={},b={},now=today();for(const k in T)t[k]={f:0,p:0};for(const k in B)b[k]={f:0,p:0,c:cible(k)};
+ for(const e of ofY()){const q=e.date>now?'p':'f';t[e.type][q]+=e.min;b[T[e.type].b][q]+=e.min}
+ let c=0,r=0,f=0,p=0;for(const k in b){b[k].r=Math.max(0,b[k].c-b[k].f);c+=b[k].c;r+=b[k].r;f+=b[k].f;p+=b[k].p}return{t,b,c,r,f,p}}
+const v=(e,b)=>(e.style.setProperty('--c','var(--'+b+')'),e);
+
+for(const k in T){const l=v(el('label'),T[k].b),i=el('input');i.type='radio';i.name='type';i.value=k;i.id='t-'+k;l.append(i,el('span','',T[k].n));$('chips').append(l)}
+for(const m of [30,45,60,90,120,180]){const b=el('button','',fh(m));b.type='button';b.onclick=()=>{$('h').value=Math.floor(m/60);$('m').value=m%60};$('pre').append(b)}
+{const o=new Option('Tous les types','');$('filtre').append(o);for(const k in T)$('filtre').append(new Option(T[k].n,k))}
+for(const k in B){const d=el('div'),l=el('label','lb',B[k].c),i=el('input');l.htmlFor=i.id='c-'+k;i.type='number';i.min=0;i.max=200;i.step=.25;i.inputMode='decimal';i.value=B[k].h;d.append(l,i);$('cib').append(d)}
+
+function years(){const s=new Set(E.map(e=>an(e.date)));s.add(an(today()));if(annee==null)annee=an(today());s.add(annee);
+ $('annee').replaceChildren(...[...s].sort((a,b)=>b-a).map(y=>new Option(y+'-'+(y+1),y,false,y===annee)))}
+function draw(){
+ years();const c=calc();
+ $('reste').textContent=pret?fh(c.r):'…';$('restetxt').textContent='restantes sur '+fh(c.c);
+ $('fait').textContent=pret?fh(c.f)+' faites'+(c.p?', '+fh(c.p)+' déjà prévues':''):'';
+ $('buds').replaceChildren(...Object.keys(B).map(k=>{const x=c.b[k],d=v(el('div','bud'),k),l=el('div','bl');
+  l.append(el('h3','',B[k].n),el('b','',x.f>x.c?fh(x.f-x.c)+' en plus':x.r?'reste '+fh(x.r):'terminé'));
+  const g=el('div','dots');g.setAttribute('role','img');g.setAttribute('aria-label',fh(x.f)+' faites sur '+fh(x.c));
+  for(let i=0;i<Math.ceil(x.c/60);i++){const s=el('i'),q=z=>Math.max(0,Math.min(100,(z-i*60)/.6));s.style.setProperty('--a',q(x.f));s.style.setProperty('--b',q(x.f+x.p));g.append(s)}
+  d.append(l,g);let t=fh(x.f)+' faites sur '+fh(x.c);
+  if(k==='equipe')t+='. Parents '+fh(c.t.parents.f)+', concertations '+fh(c.t.concert.f)+', suivi '+fh(c.t.suivi.f);
+  if(k==='form')t+=', dont '+fh(c.t.fcont.f)+' de formation continue (au moins '+fh(x.c/2)+' attendues)';
+  d.append(el('small','',t));return d}));
+ const L=ofY().filter(e=>!$('filtre').value||e.type===$('filtre').value);
+ $('vide').hidden=!pret||L.length>0;$('vide').textContent=$('filtre').value?'Aucune séance de ce type cette année.':'Aucune séance pour cette année. Ajoutez la première avec le formulaire, y compris celles déjà faites depuis la rentrée.';
+ $('liste').replaceChildren(...L.map(e=>{const li=v(el('li'),T[e.type].b),x=el('div','x'),p=el('p');p.append(el('span','t',T[e.type].n));
+  if(e.date>today())p.append(el('span','pv','prévue'));x.append(p);if(e.objet)x.append(el('p','',e.objet));if(e.note)x.append(el('p','n',e.note));
+  const b=el('div','b2'),m=el('button','','Modifier'),s=el('button','','Supprimer');const w=T[e.type].n+' du '+fd(e.date);m.setAttribute('aria-label','Modifier : '+w);s.setAttribute('aria-label','Supprimer : '+w);
+  m.onclick=()=>open1(e);s.onclick=()=>del(e);b.append(m,s);li.append(el('span','',fd(e.date)),x,el('span','d',fh(e.min)),b);return li}));
+ const rows=[];for(const k in B){const x=c.b[k],a=(cl,n,f,p,r)=>{const t=v(el('tr',cl),k);t.append(...[n,f,p,r].map(z=>el('td','',z)));rows.push(t)};a('s',B[k].c,fh(x.f),fh(x.p),fh(x.c));
+  const s=Object.keys(T).filter(t=>T[t].b===k);if(s.length>1)for(const t of s)a('u',T[t].n,fh(c.t[t].f),fh(c.t[t].p),'')}
+ const z=el('tr','z');z.append(...['Total',fh(c.f),fh(c.p),fh(c.c)].map(q=>el('td','',q)));rows.push(z);$('tab').replaceChildren(...rows)}
+
+const type=()=>document.querySelector('[name=type]:checked')?.value||'';
+function setF(o){for(const r of document.getElementsByName('type'))r.checked=r.value===o.type;$('date').value=o.date;$('h').value=o.h;$('m').value=o.m;$('objet').value=o.objet||'';$('note').value=o.note||''}
+const getF=()=>({type:type(),date:$('date').value,h:$('h').value,m:$('m').value,objet:$('objet').value,note:$('note').value});
+function mode(){$('ftitre').textContent=edit?'Modifier la séance':'Ajouter une séance';$('annule').hidden=!edit;$('ok').textContent=edit?'Enregistrer la modification':'Enregistrer'}
+function reset(t){edit=null;setF({type:t||'',date:today(),h:1,m:0});err('');mode()}
+function open1(e){edit=e.id;setF({...e,h:Math.floor(e.min/60),m:e.min%60});err('');mode();$('f').scrollIntoView({block:'start'});$('ftitre').tabIndex=-1;$('ftitre').focus({preventScroll:true})}
+function err(t){$('err').textContent=t;$('err').hidden=!t}
+const why=e=>e?.code==='quota_exceeded'?'L’espace d’enregistrement est plein.':'L’enregistrement n’a pas abouti. Réessayez.';
+function toast(t,f){$('toastt').textContent=t;$('undo').hidden=!f;last=f;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,f?9000:3500)}
+const body=({id,...o})=>o;
+$('f').onsubmit=async ev=>{ev.preventDefault();if(!pret||saving)return;const o=getF(),min=Number(o.h||0)*60+Number(o.m||0);
+ if(!o.type)return err('Choisissez un type de séance.');if(!/^\d{4}-\d\d-\d\d$/.test(o.date))return err('Indiquez la date.');
+ if(!Number.isInteger(min)||min<=0||min>1440||Number(o.h)<0||Number(o.m)<0)return err('Indiquez une durée valable.');
+ err('');saving=true;$('ok').disabled=true;const id=edit,d={type:o.type,date:o.date,min,objet:o.objet.trim(),note:o.note.trim()};
+ try{await (id?db.collection('seances').doc(id):db.collection('seances').doc()).set(d);annee=an(d.date);reset(d.type);draw();toast(T[d.type].n+' : '+fh(min)+' enregistrées')}catch(e){err(why(e))}
+ saving=false;$('ok').disabled=!pret};
+$('annule').onclick=()=>reset();
+async function del(e){if(!pret)return;try{await db.collection('seances').doc(e.id).delete();if(edit===e.id)reset();toast('Séance supprimée',async()=>{try{await db.collection('seances').doc(e.id).set(body(e));$('toast').hidden=true}catch(x){toast(why(x))}})}catch(x){toast(why(x))}}
+$('undo').onclick=()=>last&&last();
+$('annee').onchange=()=>{annee=+$('annee').value;draw()};$('filtre').onchange=draw;
+
+let rq=Promise.resolve();
+const saveR=p=>rq=rq.catch(()=>{}).then(async()=>{const n={...R,...p};await db.doc('reglages/app').set(n);R=n});
+for(const k of ['nom','ecole'])$(k).onchange=()=>{if(pret)saveR({[k]:$(k).value.trim()}).catch(e=>$('pdfmsg').textContent=why(e))};
+$('cibok').onclick=async()=>{const c={};for(const k in B){const n=Number($('c-'+k).value);if($('c-'+k).value===''||!(n>=0&&n<=200)){$('cibmsg').textContent='Vérifiez les nombres.';return}c[k]=n}
+ try{await saveR({cibles:c});$('cibmsg').textContent='Enregistré.';draw()}catch(e){$('cibmsg').textContent=why(e)}};
+
+const lib=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>{s.remove();j(Error('lib'))};document.head.append(s)});
+const px=s=>String(s??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[\u00a0\u202f]/g,' ').replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/€/g,'EUR').replace(/[^\n\x20-\xff]/g,'');
+$('pdf').onclick=async()=>{$('pdf').disabled=true;$('pdfmsg').textContent='Préparation du PDF…';try{
+ const dl=await claude.use('downloads');if(!dl)throw Error('dl');
+ if(!window.jspdf)await lib('lib/jspdf.umd.min.js');
+ if(!window.jspdf.jsPDF.API.autoTable)await lib('lib/jspdf.plugin.autotable.min.js');
+ const d=new jspdf.jsPDF(),c=calc(),st={font:'helvetica',fontSize:10,textColor:[27,33,69],lineColor:[200,204,220],lineWidth:.2,cellPadding:2.2},hs={fillColor:[27,33,69],textColor:255};
+ d.setTextColor(27,33,69);d.setFont('helvetica','bold');d.setFontSize(18);d.text(px('Récapitulatif des '+fh(c.c).replace(' h',' heures')),14,20);
+ d.setFont('helvetica','normal');d.setFontSize(11);let y=28;const info=['Année scolaire '+annee+'-'+(annee+1),$('nom').value.trim(),$('ecole').value.trim(),'Arrêté au '+fd(today(),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean);for(const t of info){d.text(px(t),14,y);y+=6}
+ const rows=[];for(const k in B){const x=c.b[k];rows.push([B[k].n,x.f,x.p,x.c,x.r].map((z,i)=>({content:px(i?fh(z):z),styles:{fontStyle:'bold',halign:i?'right':'left'}})));const s=Object.keys(T).filter(t=>T[t].b===k);if(s.length>1)for(const t of s)rows.push(['    '+px(T[t].n),fh(c.t[t].f),fh(c.t[t].p),'',''])}
+ rows.push(['Total',c.f,c.p,c.c,c.r].map((z,i)=>({content:i?fh(z):z,styles:{fontStyle:'bold',halign:i?'right':'left',fillColor:[255,236,170]}})));
+ const hr=t=>({content:t,styles:{halign:'right'}});
+ d.autoTable({startY:y+2,theme:'grid',styles:st,headStyles:hs,head:[[px('Activité'),hr('Fait'),hr(px('Prévu')),hr(px('À faire')),hr('Reste')]],body:rows,columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}});
+ if($('cdetail').checked){const n=$('cnote').checked,L=ofY().slice().reverse();if(L.length)d.autoTable({startY:d.lastAutoTable.finalY+10,theme:'striped',styles:{...st,fontSize:9},headStyles:hs,rowPageBreak:'avoid',head:[['Date','Type','Objet'+(n?' et notes':''),hr(px('Durée'))]],body:L.map(e=>[px(fd(e.date,{day:'2-digit',month:'2-digit',year:'numeric'})+(e.date>today()?' (prévue)':'')),px(T[e.type].n),px([e.objet,n?e.note:''].filter(Boolean).join('\n')),fh(e.min)]),columnStyles:{0:{cellWidth:28},1:{cellWidth:46},3:{halign:'right',cellWidth:22}}})}
+ await dl.save({filename:'Recapitulatif-108-heures-'+annee+'-'+(annee+1)+'.pdf',data:d.output('blob')});$('pdfmsg').textContent='PDF prêt.'
+}catch(e){$('pdfmsg').textContent='Le PDF n’a pas été téléchargé. Vous pouvez réessayer.'}$('pdf').disabled=!pret};
+
+function on(b){pret=b;for(const i of ['ok','pdf','cibok'])$(i).disabled=!b}
+function start(s){reset();if(s&&s.f){edit=s.edit||null;setF(s.f);mode()}annee=s?.annee??null;draw();
+ const say=t=>{$('etat').textContent=t;$('etat').hidden=!t},tm=setTimeout(()=>say('La connexion est lente. Vos séances vont s’afficher dès qu’elle sera rétablie.'),10000);
+ const ko=()=>{clearTimeout(tm);on(false);say('L’enregistrement n’est pas possible dans ce navigateur. Quittez la navigation privée, puis rouvrez l’appli.');draw()};
+ (async()=>{db=window.claude?.use?await claude.use('db'):null;if(!db)return ko();let a=false,b=false;const go=()=>{if(a&&b){clearTimeout(tm);say('');on(true)}draw()};
+  db.collection('seances').onSnapshot(q=>{E=q.docs.map(d=>({...d.data(),id:d.id})).filter(e=>T[e.type]&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&e.min>0);if(!q.metadata.fromCache)a=true;go()},ko);
+  db.doc('reglages/app').onSnapshot(q=>{R=q.exists?{...q.data()}:{};for(const k of ['nom','ecole'])if(document.activeElement!==$(k))$(k).value=R[k]||'';for(const k in B)if(document.activeElement!==$('c-'+k))$('c-'+k).value=cible(k)/60;if(!q.metadata.fromCache)b=true;go()},ko)})().catch(ko)}
+window.claude?.hot?.snapshot?.(()=>({f:getF(),edit,annee}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+<script src="sauvegarde.js"></script>
+</body>
+</html>
