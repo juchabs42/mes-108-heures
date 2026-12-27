@@ -45,6 +45,7 @@ button:disabled{opacity:.55;cursor:default}
 .top{background:var(--band);padding:24px 0 28px}
 .head{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
 .head h1{font-size:34px}.head label{display:flex;align-items:center;gap:8px;font-weight:700}.head select{width:auto}
+#bvue{display:none}.vue #bvue{display:block}.vue #f,.vue #aller,.vue .b2,.vue details,.vue #sauve,.vue #autre,.vue .opt>div{display:none!important}.vuenon #vpdf,.vuenon #vcopie,.vuenon .cols,.vuenon main,.vuenon #etat{display:none!important}
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
 .card{background:var(--card);border-radius:18px;padding:20px}
 .tot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px}.big{font-size:46px}
@@ -60,6 +61,10 @@ button:disabled{opacity:.55;cursor:default}
 <header class="top"><div class="w">
 <div class="head"><h1>Mes 108 heures</h1><label for="annee">Année scolaire <select id="annee"></select></label></div>
 <p id="etat" role="status" style="margin-bottom:14px;font-weight:700">Chargement de vos séances…</p>
+<div id="bvue" class="card" style="margin-bottom:18px"><h2 id="vt">Récapitulatif reçu par mail</h2>
+<p id="vx" style="margin:8px 0 14px">Touchez le bouton pour créer le PDF. Rien n’est modifié sur cet appareil.</p>
+<div class="act"><button class="main" id="vpdf" type="button">Télécharger le PDF</button><button id="vcopie" type="button">Copier ces séances sur cet appareil</button><button id="vfin" type="button">Fermer ce récapitulatif</button></div>
+<p id="vmsg" role="status" style="margin-top:10px"></p></div>
 <div class="cols">
 <section class="card" aria-label="Compteur">
 <div class="tot"><span class="big" id="reste">…</span><span id="restetxt">restantes</span></div>
@@ -133,7 +138,7 @@ details{margin:32px 0 56px;border-top:1.5px solid var(--line);padding-top:12px}s
 <button id="pdfpart" type="button" hidden>Partager le PDF directement</button>
 <p id="pdfmsg" role="status" class="soft"></p>
 <div id="autre" hidden><p class="lb" style="margin-top:6px">Rien ne s’enregistre ? Essayez plutôt :</p>
-<div class="act"><button id="mail" type="button">Envoyer par mail (texte)</button><button id="impr1" type="button">Créer le PDF par l’impression</button></div>
+<div class="act"><button id="mail" type="button">Envoyer par mail, avec un lien vers le PDF</button><button id="impr1" type="button">Créer le PDF par l’impression</button></div>
 <p id="autremsg" role="status" class="soft" style="margin-top:8px"></p>
 <p id="infos" class="soft" style="margin-top:8px;font-size:14px;overflow-wrap:anywhere"></p></div>
 </div></div></section>
@@ -142,7 +147,7 @@ details{margin:32px 0 56px;border-top:1.5px solid var(--line);padding-top:12px}s
 <p class="soft">Réglé pour un temps complet. À changer si votre temps de travail change.</p>
 <div class="cib" id="cib"></div>
 <button type="button" id="cibok" disabled>Enregistrer ces heures</button> <span id="cibmsg" role="status" class="soft"></span></details>
-<section class="sec" style="padding-top:0;padding-bottom:56px"><h2>Sauvegarde</h2>
+<section class="sec" id="sauve" style="padding-top:0;padding-bottom:56px"><h2>Sauvegarde</h2>
 <p style="margin:10px 0 4px;max-width:65ch">Vos séances sont gardées uniquement sur cet appareil. Faites une sauvegarde de temps en temps, et avant de changer de téléphone.</p>
 <p class="soft" id="savdate" style="margin-bottom:12px"></p>
 <div class="act"><button type="button" id="sav">Faire une sauvegarde</button><button type="button" id="rest">Récupérer une sauvegarde</button></div>
@@ -252,8 +257,10 @@ function recap(){const c=calc(),R1=[],L=$('cdetail').checked?ofY().slice().rever
  R1.push(['Total',fh(c.f),fh(c.p),fh(c.c),fh(c.r),1]);
  return{titre:'Récapitulatif des '+fh(c.c).replace(' h',' heures'),info:['Année scolaire '+annee+'-'+(annee+1),$('nom').value.trim(),$('ecole').value.trim(),'Arrêté au '+fd(today(),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean),R1,
   L:L.map(e=>[fd(e.date,{day:'2-digit',month:'2-digit',year:'numeric'})+(e.date>today()?' (prévue)':''),T[e.type].n,[e.objet,n?e.note:''].filter(Boolean).join('\n'),fh(e.min)])}}
-$('mail').onclick=()=>{if(!pret)return;const r=recap(),t=[...r.info,'',...r.R1.map(x=>x[5]?x[0]+' : '+x[1]+' faites sur '+x[3]+(x[2]!=='0 h'?', '+x[2]+' prévues':'')+', reste '+x[4]:'   - '+x[0]+' : '+x[1]+(x[2]!=='0 h'?' ('+x[2]+' prévues)':''))];
+$('mail').onclick=async()=>{if(!pret)return;const r=recap(),dt=$('cdetail').checked,nt=dt&&$('cnote').checked,t=[...r.info,'',...r.R1.map(x=>x[5]?x[0]+' : '+x[1]+' faites sur '+x[3]+(x[2]!=='0 h'?', '+x[2]+' prévues':'')+', reste '+x[4]:'   - '+x[0]+' : '+x[1]+(x[2]!=='0 h'?' ('+x[2]+' prévues)':''))];
  if(r.L.length)t.push('','Liste des séances',...r.L.map(x=>'- '+x[0]+', '+x[1]+', '+x[3]+(x[2]?' : '+x[2].replace(/\n/g,' / '):'')));
+ const url=await stock.lien({a:annee,n:$('nom').value.trim(),e:$('ecole').value.trim(),c:Object.keys(B).map(k=>cible(k)/60),d:dt?1:0,s:ofY().slice().reverse().map(e=>{const x=[stock.TY.indexOf(e.type),e.date,e.min];if(dt&&(e.objet||(nt&&e.note)))x.push(e.objet||'');if(nt&&e.note)x.push(e.note);return x})});
+ t.push('','Pour obtenir le PDF, ouvrez ce lien sur un ordinateur ou un autre téléphone, puis touchez « Télécharger le PDF » :',url);
  $('autremsg').textContent='Votre messagerie doit s’ouvrir avec le récapitulatif déjà écrit. Il reste à choisir le destinataire.';
  location.href='mailto:?subject='+encodeURIComponent(r.titre+' '+annee+'-'+(annee+1))+'&body='+encodeURIComponent(t.join('\r\n'))};
 $('impr1').onclick=()=>{if(!pret)return;const r=recap(),I=$('impr'),tb=(h,b)=>{const t=el('table'),H=el('thead'),y=el('tbody'),q=el('tr');h.forEach((x,i)=>q.append(el('th',i&&(h.length===5||i===3)?'r':'',x)));H.append(q);for(const w of b){const z=el('tr',w[5]?'g':'');h.forEach((x,i)=>z.append(el('td',i&&(h.length===5||i===3)?'r':i===2?'n':'',(h.length===5&&!w[5]&&!i?'– ':'')+w[i])));y.append(z)}t.append(H,y);return t};
@@ -265,7 +272,7 @@ function on(b){pret=b;for(const i of ['ok','pdf','cibok'])$(i).disabled=!b}
 function start(s){reset();if(s&&s.f){edit=s.edit||null;setF(s.f);mode()}annee=s?.annee??null;draw();
  const say=t=>{$('etat').textContent=t;$('etat').hidden=!t},tm=setTimeout(()=>say('La connexion est lente. Vos séances vont s’afficher dès qu’elle sera rétablie.'),10000);
  const ko=()=>{clearTimeout(tm);on(false);say('L’enregistrement n’est pas possible dans ce navigateur. Quittez la navigation privée, puis rouvrez l’appli.');draw()};
- (async()=>{db=window.claude?.use?await claude.use('db'):null;if(!db)return ko();let a=false,b=false;const go=()=>{if(a&&b){clearTimeout(tm);say('');on(true)}draw()};
+ (async()=>{db=window.claude?.use?await claude.use('db'):null;if(stock.vue){annee=stock.vue.annee;$('cdetail').checked=stock.vue.detail}if(!db)return ko();let a=false,b=false;const go=()=>{if(a&&b){clearTimeout(tm);say('');on(true)}draw()};
   db.collection('seances').onSnapshot(q=>{E=q.docs.map(d=>({...d.data(),id:d.id})).filter(e=>T[e.type]&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&e.min>0);if(!q.metadata.fromCache)a=true;go()},ko);
   db.doc('reglages/app').onSnapshot(q=>{R=q.exists?{...q.data()}:{};for(const k of ['nom','ecole'])if(document.activeElement!==$(k))$(k).value=R[k]||'';for(const k in B)if(document.activeElement!==$('c-'+k))$('c-'+k).value=cible(k)/60;if(!q.metadata.fromCache)b=true;go()},ko)})().catch(ko)}
 window.claude?.hot?.snapshot?.(()=>({f:getF(),edit,annee}));

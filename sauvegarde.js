@@ -1,5 +1,13 @@
 {
 const $=i=>document.getElementById(i),K=stock.CLE+'.sauvegarde';
+if(document.documentElement.classList.contains('vue')){
+  $('vpdf').onclick=async()=>{if($('pdf').disabled)return;await $('pdf').onclick();$('vmsg').textContent=$('pdfmsg').textContent};
+  $('vfin').onclick=()=>{location.replace(location.pathname)};
+  $('vcopie').onclick=()=>{const v=stock.vue;if(!v)return;try{const o=stock.lire(),an=d=>+d.slice(0,4)-(+d.slice(5,7)>=9?0:1);
+    if(Object.entries(o).some(([p,d])=>p.startsWith('seances/')&&an(d.date)===v.annee)){$('vmsg').textContent='Cet appareil contient déjà des séances pour cette année. Rien n’a été copié, pour éviter les doublons.';return}
+    stock.ecrire({...v.donnees,...o,'reglages/app':{...v.donnees['reglages/app'],...o['reglages/app']}});$('vmsg').textContent='Séances copiées. Fermez ce récapitulatif pour les voir.'}catch{$('vmsg').textContent='La copie n’a pas abouti.'}};
+  const nul=()=>{$('vt').textContent='Lien incomplet';$('vx').textContent='Ce lien a été coupé ou modifié. Demandez un nouvel envoi du mail.'};
+  if(document.documentElement.classList.contains('vuenon'))nul();else new MutationObserver((_,m)=>{if(document.documentElement.classList.contains('vuenon')){nul();m.disconnect()}}).observe(document.documentElement,{attributes:true})}
 if(stock.android){$('fich').removeAttribute('accept');$('pdf').textContent='Enregistrer le PDF dans le téléphone';
   $('autre').hidden=false;(async()=>{const u=navigator.userAgentData,h=u?.getHighEntropyValues?await u.getHighEntropyValues(['platformVersion','model','fullVersionList']).catch(()=>null):null,q=await navigator.storage?.estimate?.().catch(()=>null),nav=(h?.fullVersionList||[]).filter(b=>!/not|chromium/i.test(b.brand)).map(b=>b.brand+' '+b.version).join(', ')||(navigator.userAgent.match(/(XiaoMi\/MiuiBrowser|OPR|SamsungBrowser|Firefox|Chrome)\/[\d.]+/)||['navigateur inconnu'])[0];
    $('infos').textContent='Infos pour le dépannage : '+[h?.model,h?.platformVersion&&'Android '+h.platformVersion,nav,matchMedia('(display-mode:standalone)').matches?'appli installée':'ouverte dans le navigateur',q?.quota&&'espace pour l’appli : '+Math.round(q.quota/1048576)+' Mo'].filter(Boolean).join(' ; ')})();
