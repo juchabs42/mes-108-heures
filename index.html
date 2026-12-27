@@ -130,6 +130,7 @@ details{margin:32px 0 56px;border-top:1.5px solid var(--line);padding-top:12px}s
 <label class="ck" for="cdetail"><input type="checkbox" id="cdetail" checked>Joindre la liste des séances</label>
 <label class="ck" for="cnote"><input type="checkbox" id="cnote">Y ajouter mes notes personnelles</label>
 <button class="main" id="pdf" type="button" disabled>Télécharger le PDF</button>
+<button id="pdfpart" type="button" hidden>Partager le PDF directement</button>
 <p id="pdfmsg" role="status" class="soft"></p>
 </div></div></section>
 
@@ -232,8 +233,8 @@ $('pdf').onclick=async()=>{$('pdf').disabled=true;$('pdfmsg').textContent='Prép
  const hr=t=>({content:t,styles:{halign:'right'}});
  d.autoTable({startY:y+2,theme:'grid',styles:st,headStyles:hs,head:[[px('Activité'),hr('Fait'),hr(px('Prévu')),hr(px('À faire')),hr('Reste')]],body:rows,columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}});
  if($('cdetail').checked){const n=$('cnote').checked,L=ofY().slice().reverse();if(L.length)d.autoTable({startY:d.lastAutoTable.finalY+10,theme:'striped',styles:{...st,fontSize:9},headStyles:hs,rowPageBreak:'avoid',head:[['Date','Type','Objet'+(n?' et notes':''),hr(px('Durée'))]],body:L.map(e=>[px(fd(e.date,{day:'2-digit',month:'2-digit',year:'numeric'})+(e.date>today()?' (prévue)':'')),px(T[e.type].n),px([e.objet,n?e.note:''].filter(Boolean).join('\n')),fh(e.min)]),columnStyles:{0:{cellWidth:28},1:{cellWidth:46},3:{halign:'right',cellWidth:22}}})}
- await dl.save({filename:'Recapitulatif-108-heures-'+annee+'-'+(annee+1)+'.pdf',data:d.output('blob')});$('pdfmsg').textContent='PDF prêt.'
-}catch(e){$('pdfmsg').textContent='Le PDF n’a pas été téléchargé. Vous pouvez réessayer.'}$('pdf').disabled=!pret};
+ await dl.save({filename:'Recapitulatif-108-heures-'+annee+'-'+(annee+1)+'.pdf',data:d.output('blob')});$('pdfmsg').textContent=stock.android&&!stock.partager?'PDF enregistré dans le dossier Téléchargements du téléphone. Pour l’envoyer : ouvrez Gmail, écrivez un message, touchez le trombone, puis choisissez le fichier.':'PDF prêt.'
+}catch(e){$('pdfmsg').textContent=e?.name==='AbortError'?'Partage annulé.':'Le PDF n’a pas été téléchargé. Vous pouvez réessayer.'}$('pdf').disabled=!pret};
 
 function on(b){pret=b;for(const i of ['ok','pdf','cibok'])$(i).disabled=!b}
 function start(s){reset();if(s&&s.f){edit=s.edit||null;setF(s.f);mode()}annee=s?.annee??null;draw();
